@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch App</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #00aced, #0077cc);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: white;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+  }
+
+  .stopwatch {
+    background-color: rgba(255, 255, 255, 0.15);
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  #display {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  .buttons button {
+    background-color: white;
+    color: #0077cc;
+    border: none;
+    padding: 10px 20px;
+    margin: 5px;
+    font-size: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+
+  .buttons button:hover {
+    background-color: #0077cc;
+    color: white;
+    transform: scale(1.05);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  li {
+    background: rgba(255, 255, 255, 0.2);
+    margin: 5px 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  footer {
+    position: absolute;
+    bottom: 10px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <h1>Stopwatch</h1>
+    <div id="display">00:00:00</div>
+
+    <div class="buttons">
+      <button id="startPauseBtn">Start</button>
+      <button id="resetBtn">Reset</button>
+      <button id="lapBtn">Lap</button>
+    </div>
+
+    <ul id="laps"></ul>
+  </div>
+
+  <footer>Built with ❤️ using HTML, CSS & JavaScript</footer>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const laps = document.getElementById('laps');
+
+    // Format time
+    function timeToString(time) {
+      let diffInHrs = time / 3600000;
+      let hh = Math.floor(diffInHrs);
+
+      let diffInMin = (diffInHrs - hh) * 60;
+      let mm = Math.floor(diffInMin);
+
+      let diffInSec = (diffInMin - mm) * 60;
+      let ss = Math.floor(diffInSec);
+
+      hh = hh.toString().padStart(2, "0");
+      mm = mm.toString().padStart(2, "0");
+      ss = ss.toString().padStart(2, "0");
+
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    // Start the timer
+    function startTimer() {
+      startTime = Date.now() - elapsedTime;
+      timerInterval = setInterval(() => {
+        elapsedTime = Date.now() - startTime;
+        display.textContent = timeToString(elapsedTime);
+      }, 1000);
+      running = true;
+      startPauseBtn.textContent = "Pause";
+    }
+
+    // Pause the timer
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      running = false;
+      startPauseBtn.textContent = "Start";
+    }
+
+    // Reset the timer
+    function resetTimer() {
+      clearInterval(timerInterval);
+      elapsedTime = 0;
+      display.textContent = "00:00:00";
+      running = false;
+      startPauseBtn.textContent = "Start";
+      laps.innerHTML = "";
+    }
+
+    // Record a lap
+    function recordLap() {
+      if (running) {
+        const li = document.createElement("li");
+        li.textContent = "Lap: " + timeToString(elapsedTime);
+        laps.appendChild(li);
+      }
+    }
+
+    // Button event listeners
+    startPauseBtn.addEventListener("click", () => {
+      if (!running) {
+        startTimer();
+      } else {
+        pauseTimer();
+      }
+    });
+
+    resetBtn.addEventListener("click", resetTimer);
+    lapBtn.addEventListener("click", recordLap);
+  </script>
+</body>
+</html>
